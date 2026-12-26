@@ -1,95 +1,102 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rent Houses Uganda</title>
+<title>Rental Houses Clever - Mityana, Kampala, Wakiso</title>
+<meta name="description" content="Rental Houses Clever. Rent houses in Mityana, Kampala and Wakiso, Uganda.">
 <style>
-body{font-family:Arial;margin:0;background:#f4f4f4}
-header{background:#0a7a42;color:#fff;padding:16px;text-align:center}
-header img{width:100%;border-radius:12px}
-input,button{width:100%;padding:12px;margin:6px 0;box-sizing:border-box}
-button{background:#0a7a42;color:#fff;border:0;border-radius:8px}
-.del{background:#c0392b}
-.card{background:#fff;margin:12px;padding:12px;border-radius:12px}
-.card img{width:100%;border-radius:10px}
-.price{color:#0a7a42;font-weight:bold;font-size:20px}
-.box{background:#fff;margin:12px;padding:12px;border-radius:12px}
-#adminBox{display:none}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#f4f4f4}
+header{background:#0a7a42;color:white;text-align:center;padding:35px 15px}
+.icon{font-size:70px}
+header h1{font-size:34px;margin:10px 0 5px}
+.search{padding:15px;display:flex;gap:10px;max-width:900px;margin:auto}
+.search input,.search select{flex:1;padding:13px;border:1px solid #ccc;border-radius:10px;font-size:16px}
+.grid{max-width:900px;margin:auto;padding:0 15px 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px}
+.card{background:white;border-radius:15px;overflow:hidden;box-shadow:0 2px 10px #0002}
+.card img{width:100%;height:190px;object-fit:cover}
+.card div{padding:15px}
+.price{color:#0a7a42;font-size:22px;font-weight:bold;margin:8px 0}
+.btn{display:block;text-align:center;background:#25d366;color:white;text-decoration:none;padding:13px;border-radius:10px;font-weight:bold;margin-top:12px}
+.admin{max-width:600px;margin:20px auto;background:white;padding:20px;border-radius:15px}
+.admin input,.admin textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:9px}
+.admin button{width:100%;padding:14px;background:#0a7a42;color:white;border:0;border-radius:10px;font-size:17px;font-weight:bold}
+footer{text-align:center;padding:25px;color:#666}
 </style>
 </head>
 <body>
+
 <header>
-<img src="https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=800">
-<h2>Rent Houses</h2>
+<div class="icon">🏠</div>
+<h1>Rental Houses Clever</h1>
 <p>Mityana • Kampala • Wakiso</p>
 </header>
-<div class="box"><input id="search" placeholder="Search area e.g. Mityana" oninput="show()"></div>
-<div id="houses">Loading houses...</div>
-<div class="box" id="adminBox">
-<h3>Admin: Add House</h3>
-<input id="pass" type="password" placeholder="Admin password">
-<input id="title" placeholder="Title e.g. 2 Bedroom House">
-<input id="area" placeholder="Area e.g. Mityana">
-<input id="price" type="number" placeholder="Price e.g. 350000">
-<input id="rooms" type="number" placeholder="Rooms e.g. 2">
-<input id="desc" placeholder="Desc e.g. Bathroom, kitchen, parking">
-<input id="img" placeholder="Photo link">
-<input id="phone" placeholder="Phone e.g. 2567xxxxxxxx">
-<button onclick="addHouse()">Add House</button>
-<p id="msg"></p>
+
+<div class="search">
+<input id="search" placeholder="Search area..." oninput="show()">
+<select id="area" onchange="show()">
+<option value="">All Areas</option>
+<option>Mityana</option>
+<option>Kampala</option>
+<option>Wakiso</option>
+</select>
 </div>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import { getFirestore, collection, addDoc, onSnapshot, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
-const firebaseConfig = {
-  apiKey: "AIzaSyAWbN9zSa3AK_9cQrsAgc4oMc96v7WUuOw",
-  authDomain: "rental-house-62056.firebaseapp.com",
-  projectId: "rental-house-62056",
-  storageBucket: "rental-house-62056.firebasestorage.app",
-  messagingSenderId: "22489392153",
-  appId: "1:22489392153:web:181194d2d7d351862bb688"
-};
-const db = getFirestore(initializeApp(firebaseConfig));
-let all = [];
-onSnapshot(collection(db,"houses"), s=>{
-  all = s.docs.map(d=>({id:d.id, ...d.data()}));
-  show();
+
+<div class="grid" id="houses"></div>
+
+<div class="admin">
+<h2>Admin - Add House</h2>
+<input id="pass" type="password" placeholder="Admin password">
+<input id="title" placeholder="House title, example: 2 Bedroom House">
+<input id="place" placeholder="Area, example: Mityana">
+<input id="price" placeholder="Price, example: 300,000 UGX">
+<input id="rooms" placeholder="Rooms, example: 2 Rooms">
+<input id="phone" placeholder="Phone, example: 2567XXXXXXXX">
+<input id="photo" placeholder="Photo link">
+<textarea id="desc" placeholder="Description"></textarea>
+<button onclick="addHouse()">Add House</button>
+</div>
+
+<footer>© 2026 Rental Houses Clever</footer>
+
+<script>
+let houses=JSON.parse(localStorage.getItem("houses")||"[]");
+if(houses.length==0){
+houses=[
+{title:"2 Bedroom House",place:"Mityana",price:"300,000 UGX",rooms:"2 Rooms",phone:"256700000000",photo:"https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=800",desc:"Nice house for rent"},
+{title:"1 Bedroom House",place:"Kampala",price:"250,000 UGX",rooms:"1 Room",phone:"256700000000",photo:"https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=800",desc:"Near road"},
+{title:"3 Bedroom House",place:"Wakiso",price:"600,000 UGX",rooms:"3 Rooms",phone:"256700000000",photo:"https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800",desc:"Big compound"}
+];
+}
+function show(){
+let s=document.getElementById("search").value.toLowerCase();
+let a=document.getElementById("area").value;
+document.getElementById("houses").innerHTML=houses
+.filter(h=>(h.title+h.place).toLowerCase().includes(s)&&(!a||h.place==a))
+.map(h=>`
+<div class="card">
+<img src="${h.photo}">
+<div>
+<h3>${h.title}</h3>
+<p>📍 ${h.place}</p>
+<p class="price">${h.price} / month</p>
+<p>🛏️ ${h.rooms}</p>
+<p>${h.desc}</p>
+<a class="btn" href="https://wa.me/${h.phone}?text=Hello, I want this house: ${h.title} in ${h.place}">WhatsApp Owner</a>
+</div>
+</div>`).join("");
+}
+function addHouse(){
+if(document.getElementById("pass").value!="cleveradmin"){alert("Wrong password");return;}
+houses.unshift({
+title:title.value,place:place.value,price:price.value,
+rooms:rooms.value,phone:phone.value,photo:photo.value,desc:desc.value
 });
-window.show = ()=>{
-  let q = document.getElementById("search").value.toLowerCase().trim();
-  let admin = (q === "cleveradmin");
-  document.getElementById("adminBox").style.display = admin ? "block" : "none";
-  let list = admin ? all : all.filter(h => (h.area+" "+h.title).toLowerCase().includes(q));
-  document.getElementById("houses").innerHTML = list
-  .map(h=>`
-    <div class="card">
-      ${h.img ? `<img src="${h.img}">` : ""}
-      <h3>${h.title||"House"}</h3>
-      <p>📍 ${h.area||""} • ${h.rooms||""} rooms</p>
-      <p>${h.desc||""}</p>
-      <p class="price">UGX ${Number(h.price||0).toLocaleString()} / month</p>
-      <a href="https://wa.me/${h.phone||""}"><button>WhatsApp Owner</button></a>
-      ${admin ? `<button class="del" onclick="deleteHouse('${h.id}')">🗑 Delete House</button>` : ""}
-    </div>`).join("") || "<p style='text-align:center'>No houses yet</p>";
-};
-window.deleteHouse = async (id)=>{
-  let p = prompt("Type admin password to delete");
-  if(p !== "cleveradmin"){ alert("Wrong password"); return; }
-  if(!confirm("Delete this house?")) return;
-  await deleteDoc(doc(db,"houses",id));
-  alert("✅ House deleted");
-};
-window.addHouse = async ()=>{
-  if(document.getElementById("pass").value !== "cleveradmin"){
-    document.getElementById("msg").innerText="Wrong password";
-    return;
-  }
-  await addDoc(collection(db,"houses"),{
-    title:title.value, area:area.value, price:Number(price.value),
-    rooms:Number(rooms.value), desc:desc.value, img:img.value, phone:phone.value
-  });
-  document.getElementById("msg").innerText="✅ House added!";
-};
+localStorage.setItem("houses",JSON.stringify(houses));
+show();alert("House added ✅");
+}
+show();
 </script>
 </body>
 </html>
