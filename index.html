@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rent Houses Uganda</title>
+<style>
+body{font-family:Arial;margin:0;background:#f4f4f4}
+header{background:#0a7a42;color:#fff;padding:16px;text-align:center}
+input,button{width:100%;padding:12px;margin:6px 0;box-sizing:border-box}
+button{background:#0a7a42;color:#fff;border:0;border-radius:8px}
+.card{background:#fff;margin:12px;padding:12px;border-radius:12px}
+.card img{width:100%;border-radius:10px}
+.price{color:#0a7a42;font-weight:bold;font-size:20px}
+.box{background:#fff;margin:12px;padding:12px;border-radius:12px}
+</style>
+</head>
+<body>
+<header><h2>🏠 Rent Houses</h2><p>Mityana • Kampala • Wakiso</p></header>
+<div class="box"><input id="search" placeholder="Search area e.g. Mityana" oninput="show()"></div>
+<div id="houses">Loading houses...</div>
+<div class="box" id="adminBox" style="display:none">
+<h3>Admin: Add House</h3>
+<input id="pass" type="password" placeholder="Admin password">
+<input id="title" placeholder="Title e.g. 2 Bedroom House">
+<input id="area" placeholder="Area e.g. Mityana">
+<input id="price" type="number" placeholder="Price e.g. 350000">
+<input id="rooms" type="number" placeholder="Rooms e.g. 2">
+<input id="desc" placeholder="Desc e.g. Bathroom, kitchen, parking">
+<input id="img" placeholder="Photo link">
+<input id="phone" placeholder="Phone e.g. 2567xxxxxxxx">
+<button onclick="addHouse()">Add House</button>
+<p id="msg"></p>
+</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyAWbN9zSa3AK_9cQrsAgc4oMc96v7WUuOw",
+  authDomain: "rental-house-62056.firebaseapp.com",
+  projectId: "rental-house-62056",
+  storageBucket: "rental-house-62056.firebasestorage.app",
+  messagingSenderId: "22489392153",
+  appId: "1:22489392153:web:181194d2d7d351862bb688"
+};
+const db = getFirestore(initializeApp(firebaseConfig));
+if(location.hash === "#admin123"){
+  document.getElementById("adminBox").style.display = "block";
+}
+let all = [];
+onSnapshot(collection(db,"houses"), s=>{
+  all = s.docs.map(d=>d.data());
+  show();
+});
+window.show = ()=>{
+  let q = document.getElementById("search").value.toLowerCase();
+  document.getElementById("houses").innerHTML = all
+  .filter(h => (h.area+" "+h.title).toLowerCase().includes(q))
+  .map(h=>`
+    <div class="card">
+      ${h.img ? `<img src="${h.img}">` : ""}
+      <h3>${h.title||"House"}</h3>
+      <p>📍 ${h.area||""} • ${h.rooms||""} rooms</p>
+      <p>${h.desc||""}</p>
+      <p class="price">UGX ${Number(h.price||0).toLocaleString()} / month</p>
+      <a href="https://wa.me/${h.phone||""}"><button>WhatsApp Owner</button></a>
+    </div>`).join("") || "<p style='text-align:center'>No houses yet</p>";
+};
+window.addHouse = async ()=>{
+  if(document.getElementById("pass").value !== "admin123"){
+    document.getElementById("msg").innerText="Wrong password";
+    return;
+  }
+  await addDoc(collection(db,"houses"),{
+    title:title.value, area:area.value, price:Number(price.value),
+    rooms:Number(rooms.value), desc:desc.value, img:img.value, phone:phone.value
+  });
+  document.getElementById("msg").innerText="✅ House added!";
+};
+</script>
+</body>
+</html>
